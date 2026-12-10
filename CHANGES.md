@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.16 (unreleased)
+
+- Retry adding a package to `checkouts.cfg` when the push to `buildout.coredev` is rejected.
+  GitPython does not raise an error for a rejected push, so the change was silently lost
+  when the fake commit for the same pull request was pushed first. @mauritsvanrees
+
+- Fix `UnboundLocalError` when cloning `buildout.coredev` fails. @mauritsvanrees
+
 ## 1.2.15 (2026-11-10)
 
 - Bump dependencies

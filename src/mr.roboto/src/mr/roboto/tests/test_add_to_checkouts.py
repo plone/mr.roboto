@@ -1,3 +1,4 @@
+from git.exc import GitCommandError
 from mr.roboto.events import MergedPullRequest
 from mr.roboto.subscribers import UpdateCoredevCheckouts
 from tempfile import NamedTemporaryFile
@@ -297,3 +298,44 @@ def test_skip_coredev_commit(_clone, caplog):
         "Commit had a skip CI mark. No commit is done in buildout.coredev"
         in caplog.records[0].msg
     )
+
+
+@mock.patch("mr.roboto.buildout.PloneCoreBuildout.clone")
+@mock.patch("mr.roboto.buildout.PloneCoreBuildout.push_changes")
+@mock.patch("mr.roboto.buildout.PloneCoreBuildout.commit_changes")
+def test_retry_when_push_fails(_commit_changes, _push_changes, _clone, caplog):
+    # The first push is rejected, for example because the fake commit for
+    # the same pull request was pushed in the meantime.  The second one works.
+    _push_changes.side_effect = [GitCommandError("push", 1), None]
+    checkouts = {"5.0": [], "5.1": ["plone.uuid"]}
+    sources = {("plone/plone.uuid", "master"): ["5.1", "5.0"]}
+    event = create_event(checkouts, sources, payload=PLONE_VERSION_PAYLOAD)
+    caplog.set_level(logging.INFO)
+    UpdateCoredevCheckouts(event)
+    event.request.cleanup()
+
+    assert _push_changes.call_count == 2
+    assert len(caplog.records) == 2
+    assert (
+        "Could not push changes to buildout.coredev on branch 5.0"
+        in caplog.records[0].msg
+    )
+    assert (
+        "add plone.uuid to checkouts.cfg of buildout.coredev 5.0"
+        in caplog.records[1].msg
+    )
+
+
+@mock.patch("mr.roboto.buildout.PloneCoreBuildout.clone")
+def test_clone_fails(_clone, caplog):
+    _clone.side_effect = GitCommandError("clone", 128)
+    checkouts = {"5.0": [], "5.1": ["plone.uuid"]}
+    sources = {("plone/plone.uuid", "master"): ["5.1", "5.0"]}
+    event = create_event(checkouts, sources, payload=PLONE_VERSION_PAYLOAD)
+    caplog.set_level(logging.INFO)
+    UpdateCoredevCheckouts(event)
+    event.request.cleanup()
+
+    assert _clone.call_count == 5
+    assert "Could not clone buildout.coredev on branch 5.0" in caplog.records[0].msg
+    assert "Could not checkout buildout.coredev on branch 5.0" in caplog.records[-1].msg

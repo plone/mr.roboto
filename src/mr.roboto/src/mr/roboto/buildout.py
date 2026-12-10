@@ -138,7 +138,13 @@ class PloneCoreBuildout:
         shutil.rmtree(self.location)
 
     def push_changes(self):
-        self.git_repo.remote().push()
+        """Push the changes, raise GitCommandError if the push fails.
+
+        GitPython does not raise an error when the push is rejected,
+        for example because the fake commit that mr.roboto makes for
+        the same pull request was pushed to the same branch in the meantime.
+        """
+        self.git_repo.remote().push().raise_if_error()
 
     def commit_changes(self, message="Add new package"):
         """Commit checkouts.cfg and mxcheckouts.ini if it exists"""
