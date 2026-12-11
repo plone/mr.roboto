@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.17 (2026-12-11)
+
+- Fix missing paste metadata on `pyproject.toml` @gforcada
+
 ## 1.2.16 (2026-12-11)
 
 - Retry adding a package to `checkouts.cfg` when the push to `buildout.coredev` is rejected.
