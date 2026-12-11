@@ -26,3 +26,6 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/plone/mr.roboto"
+
+[project.entry-points."paste.app_factory"]
+main = "mr.roboto:main"
