@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.16 (unreleased)
+## 1.2.16 (2026-12-11)
 
 - Retry adding a package to `checkouts.cfg` when the push to `buildout.coredev` is rejected.
   GitPython does not raise an error for a rejected push, so the change was silently lost
