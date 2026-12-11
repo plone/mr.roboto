@@ -1,4 +1,5 @@
 from git import Repo
+from git.exc import GitCommandError
 from mr.roboto import main
 from mr.roboto.buildout import PloneCoreBuildout
 from mr.roboto.tests import default_settings
@@ -7,6 +8,7 @@ from webtest import TestApp as BaseApp
 
 import os
 import pickle
+import pytest
 import shutil
 import unittest
 
@@ -75,3 +77,33 @@ class BuildoutTest(unittest.TestCase):
 
         self.assertEqual(data["5.2"], ["plone.app.contenttypes", "Products.CMFPlone"])
         self.assertEqual(data["6.0"], ["plone.app.contenttypes", "Products.CMFPlone"])
+
+
+def test_push_changes_raises_when_rejected(tmp_path, monkeypatch):
+    """A rejected push must raise, so the caller can try again."""
+    remote = Repo.init(tmp_path / "remote.git", bare=True, initial_branch="6.2")
+    seed = Repo.init(tmp_path / "seed", initial_branch="6.2")
+    (tmp_path / "seed" / "checkouts.cfg").write_text(CHECKOUTS)
+    seed.index.add(["checkouts.cfg"])
+    seed.index.commit("Initial commit")
+    seed.create_remote("origin", f"file://{remote.git_dir}").push("6.2")
+    monkeypatch.setattr(
+        PloneCoreBuildout, "PLONE_COREDEV_LOCATION", f"file://{remote.git_dir}"
+    )
+
+    buildout = PloneCoreBuildout("6.2")
+    try:
+        # Meanwhile someone else pushes to the same branch.
+        (tmp_path / "seed" / "last_commit.txt").write_text("fake commit")
+        seed.index.add(["last_commit.txt"])
+        seed.index.commit("[fc] Repository: plone.uuid")
+        seed.remote().push("6.2")
+
+        checkouts = os.path.join(buildout.location, "checkouts.cfg")
+        with open(checkouts, "a") as a_file:
+            a_file.write("    plone.uuid\n")
+        buildout.commit_changes(message="Add plone.uuid to checkouts")
+        with pytest.raises(GitCommandError):
+            buildout.push_changes()
+    finally:
+        buildout.cleanup()

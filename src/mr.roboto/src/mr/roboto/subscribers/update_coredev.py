@@ -132,7 +132,7 @@ class UpdateCoredevCheckouts(PullRequestSubscriber):
         try:
             buildout = PloneCoreBuildout(version, auth_token=token)
         except GitCommandError:
-            buildout.cleanup()
+            logger.error(f"Could not clone buildout.coredev on branch {version}")
             return attempts
 
         with contextlib.chdir(buildout.location):
