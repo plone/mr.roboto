@@ -12,7 +12,6 @@ import pickle
 import re
 import shutil
 
-
 logger = logging.getLogger("mr.roboto")
 
 PATH_RE = re.compile(

@@ -7,7 +7,6 @@ from unittest import mock
 import pytest
 import unittest
 
-
 COMMIT = {
     "id": "4f7caf77eb1384572f4d7d9a90a4888fbcbd68a8",
     "distinct": "true",

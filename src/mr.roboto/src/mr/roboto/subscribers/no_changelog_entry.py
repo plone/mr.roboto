@@ -7,7 +7,6 @@ from unidiff import PatchSet
 import re
 import requests
 
-
 VALID_CHANGELOG_FILES = re.compile(
     r"(.pre-commit-config|CHANGES|HISTORY|CHANGELOG).(txt|rst|md|yaml)$"
 )

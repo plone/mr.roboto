@@ -14,7 +14,6 @@ import datetime
 import json
 import logging
 
-
 logger = logging.getLogger("mr.roboto")
 
 runCoreTests = Service(

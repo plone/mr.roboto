@@ -3,7 +3,6 @@ from mr.roboto.events import NewPullRequest
 from mr.roboto.events import UpdatedPullRequest
 from pyramid.events import subscriber
 
-
 IGNORE_NO_AGREEMENT = (
     "documentation",
     "icalendar",

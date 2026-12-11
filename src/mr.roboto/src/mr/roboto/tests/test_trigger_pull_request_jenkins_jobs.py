@@ -11,7 +11,6 @@ import logging
 import pickle
 import pytest
 
-
 IGNORED_PKG_PAYLOAD = copy.deepcopy(COMMENT_PAYLOAD)
 IGNORED_PKG_PAYLOAD["comment"][
     "html_url"

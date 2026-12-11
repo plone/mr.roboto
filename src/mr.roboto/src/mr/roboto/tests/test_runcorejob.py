@@ -14,7 +14,6 @@ import pickle
 import unittest
 import urllib
 
-
 """
 Reduced set of data sent by Github when a commit is made on a repository.
 

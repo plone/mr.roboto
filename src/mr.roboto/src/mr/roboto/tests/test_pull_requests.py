@@ -9,7 +9,6 @@ import logging
 import pytest
 import urllib
 
-
 """
 Reduced set of data sent by Github about a pull request.
 

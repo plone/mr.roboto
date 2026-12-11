@@ -7,7 +7,6 @@ from mr.roboto.security import validate_service_token
 import json
 import logging
 
-
 logger = logging.getLogger("mr.roboto")
 
 

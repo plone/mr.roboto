@@ -7,7 +7,6 @@ import ast
 import logging
 import os
 
-
 # change requests logging so that it does not log so much
 requests_logger = logging.getLogger("requests.packages.urllib3.connectionpool")
 requests_logger.setLevel(logging.ERROR)

@@ -2,7 +2,6 @@ import pickle
 import re
 import requests
 
-
 COMMENT_URL_RE = re.compile(r"https://github.com/(.+)/pull/(\d+)#issuecomment-(\d+)")
 
 PULL_REQUEST_URL_RE = re.compile(r"https://github.com/(.+/.+)/pull/(\d+)")

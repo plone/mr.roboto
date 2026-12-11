@@ -9,7 +9,6 @@ import logging
 import os
 import pickle
 
-
 """
 Reduced set of data sent by Github about a pull request.
 

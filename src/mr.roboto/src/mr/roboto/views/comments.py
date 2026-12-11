@@ -7,7 +7,6 @@ from mr.roboto.utils import shorten_pull_request_url
 import json
 import logging
 
-
 logger = logging.getLogger("mr.roboto")
 
 

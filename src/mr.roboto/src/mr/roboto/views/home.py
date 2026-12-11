@@ -9,7 +9,6 @@ import os
 import pickle
 import re
 
-
 LOG_LINE_RE = re.compile(
     r"([\d\-\s:,]+)"  # timestamp
     r"(\w+)"  # log level

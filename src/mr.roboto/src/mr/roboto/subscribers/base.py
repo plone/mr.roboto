@@ -5,7 +5,6 @@ from requests.exceptions import RequestException
 import logging
 import requests
 
-
 logger = logging.getLogger("mr.roboto")
 
 

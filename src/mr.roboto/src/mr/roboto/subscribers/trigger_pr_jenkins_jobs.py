@@ -7,7 +7,6 @@ from pyramid.events import subscriber
 import logging
 import requests
 
-
 logger = logging.getLogger()
 
 

@@ -6,7 +6,6 @@ from unittest.mock import patch
 import copy
 import logging
 
-
 """
 Reduced set of data sent by Github about a pull request.
 

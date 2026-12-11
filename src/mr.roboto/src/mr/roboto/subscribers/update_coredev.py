@@ -11,7 +11,6 @@ from pyramid.events import subscriber
 import contextlib
 import logging
 
-
 logger = logging.getLogger()
 
 # Changes in these repositories should not update buildout.coredev files
