@@ -60,70 +60,12 @@ class FakeGithub:
     def get_commit(self, commit):
         return self
 
-    def get_git_ref(self, name):
-        class HEAD:
-            @property
-            def object(self):
-                return self
-
-            @property
-            def sha(self):
-                return "shaaaaa"
-
-            def edit(self, sha=None, force=False):
-                return
-
-        return HEAD()
-
-    def get_contents(self, name, sha):
-        return self
-
-    @property
-    def decoded_content(self):
-        return b"some text"
-
-    def get_git_commit(self, sha):
-        return self
-
-    @property
-    def tree(self):
-        return mock.MagicMock()
-
-    @property
-    def type(self):
-        return "file"
-
-    def create_git_commit(self, one, two, three, four, five):
-        return mock.MagicMock()
-
-    def create_git_tree(self, one, two):
-        return mock.MagicMock()
-
     def get_pull(self, one):
         return self
-
-    def get_commits(self):
-        return self
-
-    @property
-    def reversed(self):
-        return [self]
 
     @property
     def commit(self):
         return self
-
-    @property
-    def author(self):
-        return self
-
-    @property
-    def name(self):
-        return "someone"
-
-    @property
-    def email(self):
-        return "hi@dummy.com"
 
 
 class MockRequest:
