@@ -1,6 +1,6 @@
-from pathlib import Path
 from mr.roboto.tests import default_settings
 from paste.deploy import loadapp
+from pathlib import Path
 from webtest import TestApp
 
 import tempfile
