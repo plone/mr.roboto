@@ -43,7 +43,11 @@ class TriggerPullRequestJenkinsJobs:
         return "@jenkins-plone-org please run jobs" in self.event.comment["body"]
 
     def _which_plone_versions(self):
-        response = get_github(self.event.pull_request["url"])
+        token = self.event.request.registry.settings["github_token"]
+        response = get_github(
+            self.event.pull_request["url"],
+            headers={"Authorization": f"Bearer {token}"},
+        )
         if response.status_code != 200:
             self.log("Could not get information regarding pull request", level="warn")
             return []

@@ -126,7 +126,10 @@ class PullRequestSubscriber:
         return the JSON provided by github, or None if something happens
         """
         try:
-            commits_data = get_github(self.commits_url)
+            token = self.event.request.registry.settings["github_token"]
+            commits_data = get_github(
+                self.commits_url, headers={"Authorization": f"Bearer {token}"}
+            )
         except RequestException:
             self.log("error while trying to get its commits")
             return
