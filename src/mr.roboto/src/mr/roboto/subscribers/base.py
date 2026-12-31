@@ -131,11 +131,47 @@ class PullRequestSubscriber:
             self.log("error while trying to get its commits")
             return
 
+        status = getattr(commits_data, "status_code", None)
+        headers = getattr(commits_data, "headers", None) or {}
         try:
             json_data = commits_data.json()
         except ValueError:
-            self.log("error while getting its commits in JSON")
+            self.log(
+                f"error while getting commits in JSON: url={self.commits_url}, "
+                f"status={status}, "
+                f"rate_limit_remaining={headers.get('X-RateLimit-Remaining')}, "
+                f"rate_limit_reset={headers.get('X-RateLimit-Reset')}",
+                level="warn",
+            )
             return
+
+        message = json_data.get("message") if isinstance(json_data, dict) else None
+        self.log(
+            f"commits fetch: url={self.commits_url}, status={status}, "
+            f"response_type={type(json_data).__name__}, "
+            f"message={str(message)[:200]!r}, "
+            f"rate_limit_remaining={headers.get('X-RateLimit-Remaining')}, "
+            f"rate_limit_reset={headers.get('X-RateLimit-Reset')}",
+            level=(
+                "warn"
+                if status not in (None, 200) or not isinstance(json_data, list)
+                else "info"
+            ),
+        )
+        if isinstance(json_data, list):
+            for index, commit_info in enumerate(json_data):
+                if not isinstance(commit_info, dict):
+                    self.log(
+                        f"commits fetch: entry {index} has unexpected type "
+                        f"{type(commit_info).__name__}",
+                        level="warn",
+                    )
+                elif not isinstance(commit_info.get("committer"), (dict, type(None))):
+                    self.log(
+                        f"commits fetch: entry {index} has unexpected committer type "
+                        f"{type(commit_info['committer']).__name__}",
+                        level="warn",
+                    )
 
         return json_data
 
