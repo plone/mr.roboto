@@ -1,11 +1,11 @@
 from .base import PullRequestSubscriber
 from mr.roboto.events import NewPullRequest
 from mr.roboto.events import UpdatedPullRequest
+from mr.roboto.utils import get_github
 from pyramid.events import subscriber
 from unidiff import PatchSet
 
 import re
-import requests
 
 VALID_CHANGELOG_FILES = re.compile(
     r"(.pre-commit-config|CHANGES|HISTORY|CHANGELOG).(txt|rst|md|yaml)$"
@@ -58,7 +58,7 @@ class WarnNoChangelogEntry(PullRequestSubscriber):
 
         # check if the pull request modifies the changelog file
         diff_url = self.pull_request["diff_url"]
-        diff_data = requests.get(diff_url)
+        diff_data = get_github(diff_url)
         # try:
         #    patch_data = PatchSet(
         #        diff_data.content.splitlines(), encoding=diff_data.encoding
