@@ -1,5 +1,6 @@
 from chameleon import PageTemplateLoader
 from github import Github
+from github.Auth import Token
 from mr.roboto.security import RequestWithAttributes
 from pyramid.config import Configurator
 
@@ -52,7 +53,7 @@ def main(global_config, **settings):
     config.registry.settings["checkouts_file"] = settings["checkouts_file"]
 
     # github object
-    config.registry.settings["github"] = Github(settings["github_token"])
+    config.registry.settings["github"] = Github(auth=Token(settings["github_token"]))
 
     config.add_static_view("static", "static", cache_max_age=3600)
 
