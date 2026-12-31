@@ -96,7 +96,15 @@ class TestGetInfoFromCommitTest(unittest.TestCase):
     @mock.patch("requests.get")
     def test_get_info_from_commit(self, mock_get):
         mock_get.content = mock.Mock(return_value="diff data")
-        data = get_info_from_commit(COMMIT)
+        data = get_info_from_commit(COMMIT, "plone/buildout.coredev", "test-token")
+        mock_get.assert_called_once_with(
+            "https://api.github.com/repos/plone/buildout.coredev/commits/"
+            "4f7caf77eb1384572f4d7d9a90a4888fbcbd68a8",
+            headers={
+                "Accept": "application/vnd.github.diff",
+                "Authorization": "Bearer test-token",
+            },
+        )
         self.assertEqual(data["files"], ["M last_commit.txt"])
         self.assertEqual(data["sha"], "4f7caf77eb1384572f4d7d9a90a4888fbcbd68a8")
         self.assertEqual(data["reply_to"], "mister-roboto <mr.roboto@plone.org>")
@@ -114,7 +122,7 @@ class TestGetInfoFromCommitTest(unittest.TestCase):
         commit_data["message"] = (
             "Höla què tal\n" "Files changed:\nM CHÄANGES.rst\nM setup.py"
         )
-        data = get_info_from_commit(commit_data)
+        data = get_info_from_commit(commit_data, "plone/buildout.coredev", "test-token")
         self.assertEqual(data["short_commit_msg"], "Hla qu tal")
         self.assertTrue(
             data["full_commit_msg"].endswith(

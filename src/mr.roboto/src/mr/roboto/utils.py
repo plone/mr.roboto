@@ -64,8 +64,15 @@ def shorten_comment_url(url):
     return url
 
 
-def get_info_from_commit(commit):
-    diff = get_github(commit["url"] + ".diff").content
+def get_info_from_commit(commit, repo, token):
+    diff_url = f"https://api.github.com/repos/{repo}/commits/{commit['id']}"
+    diff = get_github(
+        diff_url,
+        headers={
+            "Accept": "application/vnd.github.diff",
+            "Authorization": f"Bearer {token}",
+        },
+    ).content
 
     files = [f"A {f}" for f in commit["added"]]
     files.extend(f"M {f}" for f in commit["modified"])

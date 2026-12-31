@@ -57,8 +57,14 @@ class WarnNoChangelogEntry(PullRequestSubscriber):
         roboto_url = self.event.request.registry.settings["roboto_url"]
 
         # check if the pull request modifies the changelog file
-        diff_url = self.pull_request["diff_url"]
-        diff_data = get_github(diff_url)
+        token = self.event.request.registry.settings["github_token"]
+        diff_data = get_github(
+            self.pull_request["url"],
+            headers={
+                "Accept": "application/vnd.github.diff",
+                "Authorization": f"Bearer {token}",
+            },
+        )
         # try:
         #    patch_data = PatchSet(
         #        diff_data.content.splitlines(), encoding=diff_data.encoding

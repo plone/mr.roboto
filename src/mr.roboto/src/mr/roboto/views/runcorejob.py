@@ -65,7 +65,7 @@ def commit_to_coredev(
     head_ref.edit(sha=new_commit.sha, force=False)
 
 
-def get_info(payload, repo, branch):
+def get_info(payload, repo, branch, token):
     """gather information about the commits
 
     There are three special cases:
@@ -87,7 +87,7 @@ def get_info(payload, repo, branch):
     source_or_checkout = False
     for commit in payload["commits"]:
         # get the commit data structure
-        commit_data = get_info_from_commit(commit)
+        commit_data = get_info_from_commit(commit, repo, token)
         files = "\n".join(commit_data["files"])
 
         if "[fc]" in commit_data["short_commit_msg"]:
@@ -134,7 +134,7 @@ def run_function_core_tests(request):
     repo = payload["repository"]["full_name"]
     branch = payload["ref"].split("/")[-1]
 
-    data = get_info(payload, repo, branch)
+    data = get_info(payload, repo, branch, request.registry.settings["github_token"])
     timestamp, changeset, changeset_long, _, skip, source_or_checkout = data
 
     # If it is a push to buildout.coredev,
