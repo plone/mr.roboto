@@ -1,5 +1,6 @@
 from .base import IGNORE_NO_TEST_NEEDED
 from mr.roboto.events import CommentOnPullRequest
+from mr.roboto.utils import get_github
 from mr.roboto.utils import plone_versions_targeted
 from mr.roboto.utils import shorten_comment_url
 from pyramid.events import subscriber
@@ -42,7 +43,11 @@ class TriggerPullRequestJenkinsJobs:
         return "@jenkins-plone-org please run jobs" in self.event.comment["body"]
 
     def _which_plone_versions(self):
-        response = requests.get(self.event.pull_request["url"])
+        token = self.event.request.registry.settings["github_token"]
+        response = get_github(
+            self.event.pull_request["url"],
+            headers={"Authorization": f"Bearer {token}"},
+        )
         if response.status_code != 200:
             self.log("Could not get information regarding pull request", level="warn")
             return []

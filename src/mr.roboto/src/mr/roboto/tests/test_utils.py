@@ -1,4 +1,6 @@
+from mr.roboto.utils import get_github
 from mr.roboto.utils import get_info_from_commit
+from mr.roboto.utils import GithubRateLimitError
 from mr.roboto.utils import is_skip_commit_message
 from mr.roboto.utils import shorten_comment_url
 from mr.roboto.utils import shorten_pull_request_url
@@ -30,6 +32,34 @@ COMMIT = {
     "removed": [],
     "modified": ["last_commit.txt"],
 }
+
+
+@mock.patch("requests.get")
+def test_get_github_rate_limited(mock_get):
+    mock_get.return_value.status_code = 429
+    mock_get.return_value.headers = {
+        "Retry-After": "60",
+        "X-RateLimit-Reset": "1798708634",
+    }
+
+    with pytest.raises(
+        GithubRateLimitError, match="GitHub returned 429.*Retry-After=60"
+    ):
+        get_github("https://api.github.com/repos/plone/example")
+
+
+@mock.patch("requests.get")
+def test_get_github_forwards_request(mock_get):
+    mock_get.return_value.status_code = 200
+    headers = {"Authorization": "Bearer test-token"}
+
+    assert (
+        get_github("https://api.github.com/repos/plone/example", headers=headers)
+        is mock_get.return_value
+    )
+    mock_get.assert_called_once_with(
+        "https://api.github.com/repos/plone/example", headers=headers
+    )
 
 
 class TestShortenPRUrls(unittest.TestCase):
@@ -66,7 +96,15 @@ class TestGetInfoFromCommitTest(unittest.TestCase):
     @mock.patch("requests.get")
     def test_get_info_from_commit(self, mock_get):
         mock_get.content = mock.Mock(return_value="diff data")
-        data = get_info_from_commit(COMMIT)
+        data = get_info_from_commit(COMMIT, "plone/buildout.coredev", "test-token")
+        mock_get.assert_called_once_with(
+            "https://api.github.com/repos/plone/buildout.coredev/commits/"
+            "4f7caf77eb1384572f4d7d9a90a4888fbcbd68a8",
+            headers={
+                "Accept": "application/vnd.github.diff",
+                "Authorization": "Bearer test-token",
+            },
+        )
         self.assertEqual(data["files"], ["M last_commit.txt"])
         self.assertEqual(data["sha"], "4f7caf77eb1384572f4d7d9a90a4888fbcbd68a8")
         self.assertEqual(data["reply_to"], "mister-roboto <mr.roboto@plone.org>")
@@ -84,7 +122,7 @@ class TestGetInfoFromCommitTest(unittest.TestCase):
         commit_data["message"] = (
             "Höla què tal\n" "Files changed:\nM CHÄANGES.rst\nM setup.py"
         )
-        data = get_info_from_commit(commit_data)
+        data = get_info_from_commit(commit_data, "plone/buildout.coredev", "test-token")
         self.assertEqual(data["short_commit_msg"], "Hla qu tal")
         self.assertTrue(
             data["full_commit_msg"].endswith(

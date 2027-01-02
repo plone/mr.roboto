@@ -15,6 +15,7 @@ PAYLOAD = {
     "number": "34",
     "html_url": "https://github.com/plone/mr.roboto/pull/34",
     "diff_url": "https://github.com/plone/mr.roboto/pull/34.diff",
+    "url": "https://api.github.com/repos/plone/mr.roboto/pulls/34",
     "base": {"repo": {"name": "Products.CMFPlone", "owner": {"login": "plone"}}},
     "user": {"login": "random"},
 }
@@ -91,6 +92,7 @@ class MockRequest:
     def settings(self):
         return {
             "github": mock.MagicMock(),
+            "github_token": "test-token",
             "roboto_url": "http://jenkins.plone.org/roboto",
         }
 
@@ -128,6 +130,13 @@ def test_no_change_log_file(m1, caplog):
     event = NewPullRequest(pull_request=PAYLOAD, request=MockRequest())
     caplog.set_level(logging.INFO)
     WarnNoChangelogEntry(event)
+    m1.assert_called_once_with(
+        PAYLOAD["url"],
+        headers={
+            "Accept": "application/vnd.github.diff",
+            "Authorization": "Bearer test-token",
+        },
+    )
     assert "changelog entry: error" in caplog.records[-1].msg
 
 

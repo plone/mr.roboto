@@ -25,7 +25,7 @@ IGNORED_PAYLOAD["base"]["repo"]["name"] = "icalendar"
 
 class MockRequest:
     def __init__(self):
-        self._settings = {"github": mock.MagicMock()}
+        self._settings = {"github": mock.MagicMock(), "github_token": "test-token"}
 
     @property
     def registry(self):
@@ -130,13 +130,14 @@ def test_no_foundation_member(m1, caplog):
     inner_mock.has_in_members.return_value = False
     mock_obj = mock.MagicMock()
     mock_obj.get_organization.return_value = inner_mock
-    settings = {"github": mock_obj}
+    settings = {"github": mock_obj, "github_token": "test-token"}
 
     request = MockRequest()
     request.settings = settings
     event = NewPullRequest(pull_request=PAYLOAD, request=request)
     ContributorsAgreementSigned(event)
 
+    assert m1.call_args.kwargs["headers"]["Authorization"] == "Bearer test-token"
     assert len(caplog.records) == 1
     assert "Contributors Agreement report: error" in caplog.records[0].msg
 

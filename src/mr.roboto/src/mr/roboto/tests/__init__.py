@@ -32,6 +32,7 @@ def default_settings(github=None, parsed=True, override_settings=None):
 
 def minimal_main(override_settings=None, scan_path=""):
     from github import Github
+    from github.Auth import Token
     from pyramid.config import Configurator
 
     settings = default_settings(override_settings=override_settings)
@@ -46,7 +47,7 @@ def minimal_main(override_settings=None, scan_path=""):
         settings["jenkins_user_id"],
         "mister-roboto",
     )
-    config.registry.settings["github"] = Github(settings["github_token"])
+    config.registry.settings["github"] = Github(auth=Token(settings["github_token"]))
 
     config.scan(scan_path)
     config.end()

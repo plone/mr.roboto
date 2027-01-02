@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-31)
+
+- Raise an exception if a request to GitHub gets a rate limited response (429 status code) @gforcada
+
+- Authenticate requests to avoid hitting GitHub's rate limit @gforcada
+
 ## 1.2.17 (2026-12-11)
 
 - Fix missing paste metadata on `pyproject.toml` @gforcada
